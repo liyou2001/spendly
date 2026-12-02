@@ -52,6 +52,16 @@ export function namesFromMetadata(metadata: Record<string, unknown> | undefined)
   return { first: head, last: rest.join(' ') };
 }
 
+/** A first and last name from what Apple shared at sign-in (only the first time). */
+export function namesFromApple(
+  fullName: { givenName?: string | null; familyName?: string | null } | null | undefined,
+): { first: string; last: string } {
+  return {
+    first: fullName?.givenName?.trim() ?? '',
+    last: fullName?.familyName?.trim() ?? '',
+  };
+}
+
 /** First and last name, trimmed and checked the way set_my_name() checks them. */
 export function validateName(
   first: string,

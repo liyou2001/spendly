@@ -1040,6 +1040,27 @@ export async function addEmail(email: string): Promise<boolean> {
   return data?.sent ?? false;
 }
 
+/**
+ * Deletes the signed-in account for good (the delete-account function): everything that's only
+ * yours goes, groups shared with other accounts keep their history with you as a name-only
+ * person. The session is dead afterwards, so this also forgets it on this device.
+ */
+export async function deleteAccount(): Promise<void> {
+  const { error } = await supabase.functions.invoke<{ deleted: boolean }>('delete-account', {
+    body: {},
+  });
+  if (error) {
+    const context = (error as { context?: Response }).context;
+    const message = await context
+      ?.json()
+      .then((body: { error?: string }) => body.error)
+      .catch(() => undefined);
+    throw new UserFacingError(message ?? 'Couldn’t delete your account. Try again.');
+  }
+  // Local only: the server has already removed every session.
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
 export async function verifyEmail(email: string, code: string): Promise<void> {
   const { error } = await supabase.rpc('verify_email', { p_email: email, p_code: code });
   if (error) throw error;

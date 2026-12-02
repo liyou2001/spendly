@@ -201,7 +201,11 @@ export default function Landing() {
             />
             <Text variant="small">Spendly · Shared money, done right</Text>
           </View>
-          <TextButton label="Sign in" onPress={getStarted} />
+          <View style={styles.footerLinks}>
+            <TextButton label="Privacy" onPress={() => router.push('/privacy')} />
+            <TextButton label="Support" onPress={() => router.push('/support')} />
+            <TextButton label="Sign in" onPress={getStarted} />
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -379,8 +383,10 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: space.lg,
     paddingTop: space.lg,
     borderTopWidth: sizes.hairline,
     borderTopColor: colors.divider,
@@ -388,5 +394,10 @@ const styles = StyleSheet.create({
   footerLogo: {
     width: 20,
     height: 20,
+  },
+  footerLinks: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: space.xl,
   },
 });

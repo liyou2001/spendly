@@ -340,11 +340,15 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+# Sign in with Apple, on iPhones. The app gets an identity token from iOS and hands it to
+# Supabase Auth, which only checks who the token was issued to: the app's bundle identifier
+# (apps/mobile/app.json) or Expo Go's. No secret is needed for that; it's only for Apple's web
+# sign-in, which the app doesn't use.
 [auth.external.apple]
-enabled = false
-client_id = ""
+enabled = true
+client_id = "app.getspendly.mobile,host.exp.Exponent"
 # DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
-secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+secret = ""
 # Overrides the default auth callback URL derived from auth.external_url.
 redirect_uri = ""
 # Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,

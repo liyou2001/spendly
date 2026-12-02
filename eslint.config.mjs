@@ -13,6 +13,8 @@ export default defineConfig([
     '**/.expo/',
     '**/dist/',
     '**/web-build/',
+    // The prebuilt web deploy (`npm run web:deploy`).
+    '.vercel/',
     '**/coverage/',
     '**/expo-env.d.ts',
     'apps/mobile/ios/',

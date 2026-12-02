@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, FormMessage, Screen, Text, TextField } from '@/components';
+import { appleSharedName } from '@/lib/appleSignIn';
 import { friendlyError, setMyName } from '@/lib/data';
 import { useName } from '@/lib/name';
 import { namesFromMetadata, validateName } from '@/lib/profile';
@@ -12,8 +13,11 @@ import { space } from '@/theme';
 export default function Welcome() {
   const { markNamed } = useName();
   const { session } = useSession();
-  // Signed up with Google: start with the name it shared, to check and keep.
-  const [shared] = useState(() => namesFromMetadata(session?.user.user_metadata));
+  // Signed up with Google or Apple: start with the name it shared, to check and keep.
+  const [shared] = useState(() => {
+    const saved = namesFromMetadata(session?.user.user_metadata);
+    return saved.first || saved.last ? saved : appleSharedName();
+  });
   const [first, setFirst] = useState(shared.first);
   const [last, setLast] = useState(shared.last);
   const [errors, setErrors] = useState<{

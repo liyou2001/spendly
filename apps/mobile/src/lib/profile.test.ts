@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { namesFromMetadata, validateName, validateProfile, validateUsername } from './profile';
+import {
+  namesFromApple,
+  namesFromMetadata,
+  validateName,
+  validateProfile,
+  validateUsername,
+} from './profile';
 
 describe('validateUsername', () => {
   it('cleans up what was typed: a leading @, spaces and capitals', () => {
@@ -102,5 +108,19 @@ describe('namesFromMetadata', () => {
   it('is blank for email sign-ups, which share no name', () => {
     expect(namesFromMetadata({})).toEqual({ first: '', last: '' });
     expect(namesFromMetadata(undefined)).toEqual({ first: '', last: '' });
+  });
+});
+
+describe('namesFromApple', () => {
+  it('takes the given and family name Apple shares the first time', () => {
+    expect(namesFromApple({ givenName: ' Leo ', familyName: 'Li' })).toEqual({
+      first: 'Leo',
+      last: 'Li',
+    });
+  });
+
+  it('is blank on later sign-ins, when Apple shares no name', () => {
+    expect(namesFromApple(null)).toEqual({ first: '', last: '' });
+    expect(namesFromApple({ givenName: null, familyName: null })).toEqual({ first: '', last: '' });
   });
 });

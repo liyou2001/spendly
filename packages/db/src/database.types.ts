@@ -1041,6 +1041,7 @@ export type Database = {
         }[];
       };
       email_code_create: { Args: { p_email: string; p_user_id: string }; Returns: string };
+      erase_account: { Args: { p_user_id: string }; Returns: string[] };
       find_user: {
         Args: { p_username: string };
         Returns: {

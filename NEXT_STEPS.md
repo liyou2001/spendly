@@ -47,6 +47,20 @@ For each question, the **How to test** line suggests something to ask or a task 
   3. Check with a real phone: a debt over 3 days old gets a reminder, a second one doesn't come for 3 days, and replying STOP stops texts.
 - **Not built yet:** texting opt-in for people with the app. The plan ties it to verifying a phone number, which itself needs texting, so it waits for the provider. Until then, people with the app get pushes.
 
+### Launch checklist: App Store
+
+- **Status:** To do (2026-12-01)
+- **Why:** the code the App Store asks for is built (Sign in with Apple, Me → Delete account, the privacy and support pages, the EAS build setup), but the rest needs your accounts.
+- **What's left** (README, "App Store build"):
+  1. Join the Apple Developer Program, then `eas login`, `eas init` and `eas env:push` from `apps/mobile`.
+  2. Decide on the bundle identifier, `app.getspendly.mobile`, before the first build. It's permanent.
+  3. Hosted Supabase: push the migrations, deploy the functions (`delete-account` is new) and switch on the Apple provider with the bundle identifier as its Client ID.
+  4. Make `support@getspendly.app` a real inbox (Cloudflare Email Routing can forward it), or change `SUPPORT_EMAIL` in `apps/mobile/src/lib/contact.ts`. Then `npm run web:deploy` so `/privacy` and `/support` are live.
+  5. Read the privacy policy (`apps/mobile/src/app/privacy.tsx`) as its owner. It describes what the code does today. It names both Anthropic and Google as receipt readers, so settle which one is live (see "Turn on receipt scanning"), and it names no company or legal address, which you may want to add.
+  6. Build, submit, and fill in the listing in App Store Connect.
+- **Then check on a real iPhone:** Sign in with Apple makes an account and the welcome screen starts with your name; signing in again opens the same account; Me → Delete account signs you out and the account is gone.
+- **Not built:** "Export my data" (Step 11), and Sign in with Apple on Android and the web.
+
 ### Launch checklist: email
 
 - **Status:** To do (2026-10-19)

@@ -81,8 +81,9 @@ select results_eq(
   'Signup creates the default categories'
 );
 select is(
+  -- A deleted account keeps its auth.users row (soft delete) and has no categories.
   (select count(*)::int from auth.users u
-   where not exists (
+   where u.deleted_at is null and not exists (
      select 1 from public.categories c where c.user_id = u.id and lower(c.name) = 'utilities'
    )),
   0,

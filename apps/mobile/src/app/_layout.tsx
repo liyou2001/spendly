@@ -62,6 +62,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="settings/categories" />
           <Stack.Screen name="settings/emails" />
           <Stack.Screen name="settings/feedback" />
+          <Stack.Screen name="settings/delete-account" />
           <Stack.Screen name="people/[id]" />
           <Stack.Screen name="invites" />
           <Stack.Screen name="activity" />
@@ -77,6 +78,10 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Protected guard={session === null}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
+        {/* Open to everyone, signed in or not: the App Store listing links to these. Listed
+            last, so they're never the screen a guard sends someone to. */}
+        <Stack.Screen name="privacy" options={{ title: 'Privacy policy · Spendly' }} />
+        <Stack.Screen name="support" options={{ title: 'Support · Spendly' }} />
       </Stack>
     </InvitesProvider>
   );

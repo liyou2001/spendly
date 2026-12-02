@@ -1,18 +1,22 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, FormMessage, Screen, Text, TextField } from '@/components';
+import { appleSignInOffered, signInWithApple } from '@/lib/appleSignIn';
 import { readAuthRedirect } from '@/lib/authRedirect';
 import { signInWithGoogle } from '@/lib/googleSignIn';
 import { goBack } from '@/lib/navigation';
 import { supabase } from '@/lib/supabase';
-import { colors, space } from '@/theme';
+import { colors, radius, space } from '@/theme';
 
 // Matches otp_length in supabase/config.toml (and the hosted project's setting).
 const CODE_LENGTH = 6;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Step = { name: 'email' } | { name: 'code'; email: string };
+type Tab = 'apple' | 'google' | 'email';
 
 export default function SignIn() {
   const [step, setStep] = useState<Step>({ name: 'email' });
@@ -27,14 +31,28 @@ export default function SignIn() {
   });
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Google first. Its tab works once the project has Google switched on (README, "Sign in with
-  // Google"); locally that needs the Google client in supabase/.env.
-  const [tab, setTab] = useState<'google' | 'email'>('google');
+  // On an iPhone, Apple first: the App Store wants it at least as easy to reach as Google.
+  // Elsewhere, Google first. Its tab works once the project has Google switched on (README,
+  // "Sign in with Google"); locally that needs the Google client in supabase/.env.
+  const [tab, setTab] = useState<Tab>(appleSignInOffered ? 'apple' : 'google');
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [appleBusy, setAppleBusy] = useState(false);
+  const waiting = busy || googleBusy || appleBusy;
 
-  function choose(next: 'google' | 'email') {
+  function choose(next: Tab) {
     setTab(next);
     setError(null);
+  }
+
+  async function continueWithApple() {
+    if (appleBusy) return;
+    setError(null);
+    setNotice(null);
+    setAppleBusy(true);
+    const problem = await signInWithApple();
+    // On success the session listener swaps this screen for the app (or the name screen).
+    setAppleBusy(false);
+    if (problem) setError(problem);
   }
 
   async function continueWithGoogle() {
@@ -121,22 +139,45 @@ export default function SignIn() {
           {step.name === 'email' ? (
             <View style={styles.form}>
               <View style={styles.tabs}>
+                {appleSignInOffered ? (
+                  <Chip
+                    label="Apple"
+                    selected={tab === 'apple'}
+                    onPress={() => choose('apple')}
+                    disabled={waiting}
+                  />
+                ) : null}
                 <Chip
                   label="Google"
                   selected={tab === 'google'}
                   onPress={() => choose('google')}
-                  disabled={busy || googleBusy}
+                  disabled={waiting}
                 />
                 <Chip
                   label="Email"
                   icon="mail"
                   selected={tab === 'email'}
                   onPress={() => choose('email')}
-                  disabled={busy || googleBusy}
+                  disabled={waiting}
                 />
               </View>
-              {tab === 'google' ? (
-                <View style={styles.google}>
+              {tab === 'apple' ? (
+                <View style={styles.provider}>
+                  {/* Apple's own button, as its guidelines require: black, with its logo. */}
+                  <AppleAuthentication.AppleAuthenticationButton
+                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                    buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                    cornerRadius={radius.button}
+                    style={[styles.appleButton, appleBusy && styles.dim]}
+                    onPress={() => void continueWithApple()}
+                  />
+                  {error ? <FormMessage message={error} /> : null}
+                  <Text variant="small">
+                    Already have an account? Choose Share My Email, so Apple opens the same one.
+                  </Text>
+                </View>
+              ) : tab === 'google' ? (
+                <View style={styles.provider}>
                   <Button
                     label="Continue with Google"
                     variant="secondary"
@@ -180,6 +221,16 @@ export default function SignIn() {
                   />
                 </>
               )}
+              <Pressable
+                onPress={() => router.push('/privacy')}
+                accessibilityRole="link"
+                hitSlop={space.md}
+                style={styles.link}
+              >
+                <Text variant="small" style={styles.linkText}>
+                  Privacy policy
+                </Text>
+              </Pressable>
             </View>
           ) : (
             <View style={styles.form}>
@@ -263,12 +314,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.sm,
   },
-  google: {
+  provider: {
     gap: space.md,
   },
   googleLogo: {
     width: 18,
     height: 18,
+  },
+  // The native button only shows with a width and a height. Same height as our buttons.
+  appleButton: {
+    width: '100%',
+    height: 50,
+  },
+  dim: {
+    opacity: 0.4,
   },
   link: {
     alignSelf: 'center',

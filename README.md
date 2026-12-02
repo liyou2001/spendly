@@ -195,7 +195,11 @@ The sign-in screen opens on a **Google** tab (**Continue with Google**), next to
 3. Local: put the client ID and secret in `supabase/.env` as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`, then `npm run db:stop && npm run db:start`. Locally it only works in a browser on this computer (`npm run mobile -- --web`): Google sends the browser back to `127.0.0.1`, which a phone can't reach. Test on a phone against hosted (`npm run mobile:prod`).
 4. Hosted: see [Hosted Supabase](#hosted-supabase).
 
-Sign in with Apple has to be added before the iPhone app goes to the App Store, which requires it when Google is offered.
+### Sign in with Apple
+
+On an iPhone the sign-in screen opens on an **Apple** tab, ahead of Google and Email: the App Store requires Apple wherever Google is offered, and wants it as easy to reach. iOS shows its own sheet and hands the app a signed token, which Supabase Auth checks, so there's no browser. Apple opens the same account as Google or an email code for the same address. Someone who picks **Hide My Email** gets a separate account, because Apple gives Spendly a different address. The first time, Apple shares the person's name, and the welcome screen starts with it. Android and the web don't show the tab.
+
+Supabase accepts a token only if it was issued to an app it knows: the bundle identifier in `apps/mobile/app.json` (`app.getspendly.mobile`) for builds, and `host.exp.Exponent` for Expo Go on an iPhone. Locally both are in `supabase/config.toml` (`[auth.external.apple]`), so it works in Expo Go against local Supabase with nothing to set up. Hosted: see [Hosted Supabase](#hosted-supabase).
 
 ## Payment page and Edge Functions
 
@@ -305,6 +309,8 @@ For Google sign-in ([Sign in with Google](#sign-in-with-google)), in the dashboa
 - **Authentication → URL Configuration → Redirect URLs**: add `https://app.getspendly.app/**`, `exp://**` (Expo Go) and `spendly://**` (app builds).
 - **Authentication → Hooks → Before User Created**: choose the Postgres function `public.hook_before_user_created` (after `npx supabase db push` has created it).
 
+For Apple sign-in ([Sign in with Apple](#sign-in-with-apple)): **Authentication → Sign In / Providers → Apple**, switch it on and put `app.getspendly.mobile` in **Client IDs**. Leave the secret key blank; it's only for Apple's web sign-in. To test in Expo Go against hosted, add `host.exp.Exponent` too (comma-separated), and take it out again before launch: with it there, a token from any project running in Expo Go would be accepted.
+
 ### Web demo link
 
 To let friends try the app without the App Store, publish the web version on Vercel. It talks to the hosted project (`apps/mobile/.env.prod`):
@@ -329,6 +335,49 @@ Pushing to GitHub doesn't deploy, even with the Vercel project connected to the 
 - Friends sign in with their own email, so codes must reach any inbox: the hosted project needs SMTP from a verified domain (see above).
 - Push notifications and texting from the phone don't work on the web.
 - Payment links need the payment page deployed too ([Deploying the page to Vercel](#deploying-the-page-to-vercel)) and its URL in `EXPO_PUBLIC_PAY_PAGE_URL` in `.env.prod`. Without it, the app doesn't offer links.
+
+### App Store build
+
+Builds and uploads go through EAS, Expo's build service, so no Xcode is needed. `apps/mobile/eas.json` has one profile, `production`. Run every `eas` command from `apps/mobile`.
+
+One-time setup:
+
+1. Join the Apple Developer Program (https://developer.apple.com/programs, $99 a year). Approval can take a day or two.
+2. Link the app to an EAS project (this also turns on push, see [Push notifications](#push-notifications)):
+
+   ```sh
+   cd apps/mobile
+   npx eas-cli@latest login
+   npx eas-cli@latest init
+   ```
+
+3. Check the bundle identifier, `app.getspendly.mobile` (`ios.bundleIdentifier` and `android.package` in `app.json`). It can't change once the app is released. If you change it, change it in `supabase/config.toml` and the hosted Apple provider's Client IDs too.
+4. Give builds the app's settings. `.env.prod` is git-ignored, so it never reaches the build machine; copy its values to EAS instead:
+
+   ```sh
+   npx eas-cli@latest env:push production --path .env.prod
+   ```
+
+   Every build first checks they're there (`scripts/check-build-env.mjs`) and stops if not, rather than produce an app that crashes on launch. Run the command again whenever `.env.prod` changes.
+
+5. Bring hosted Supabase up to date: `npx supabase db push`, `npx supabase functions deploy`, and switch on the Apple provider ([Hosted Supabase](#hosted-supabase)).
+6. Publish the web version (`npm run web:deploy`), so the pages App Store Connect asks for are live: `https://app.getspendly.app/privacy` and `https://app.getspendly.app/support`. The contact address on them is `SUPPORT_EMAIL` in `apps/mobile/src/lib/contact.ts`; make sure it reaches you.
+
+Each release:
+
+```sh
+cd apps/mobile
+npx eas-cli@latest build --platform ios --profile production   # builds in the cloud; makes the signing certificates the first time
+npx eas-cli@latest submit --platform ios --profile production  # uploads to App Store Connect and TestFlight
+```
+
+Build numbers are kept by EAS and go up by themselves. For a new App Store version, raise `version` in `app.json`.
+
+In App Store Connect, the listing needs the two URLs above, screenshots, the privacy questionnaire (the privacy page lists what's collected) and a note for the reviewer that anyone can make an account with Sign in with Apple or an emailed code.
+
+### Deleting an account
+
+**Me → Delete account** deletes the signed-in account for good, which the App Store requires of any app with accounts. The `delete-account` function erases everything that's only that person's, including every group nobody else with an account is in, deletes the receipt photos that went with it, and closes the sign-in. Groups shared with another account keep their history untouched, and the person stays in them by name only, like someone who never signed up. [DATA_MODEL.md](DATA_MODEL.md#deleting-an-account) has the details.
 
 ### Switching between local and hosted
 

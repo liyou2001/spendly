@@ -8,9 +8,15 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "app.getspendly.mobile",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "app.getspendly.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#F8DFD9",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -58,7 +64,8 @@
           "barcodeScannerEnabled": false
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true

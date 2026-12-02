@@ -94,9 +94,28 @@ export default function Me() {
             title="Send feedback"
             subtitle="Tell us what’s confusing or broken"
             onPress={() => router.push('/settings/feedback')}
+          />
+          <ListRow
+            title="Support"
+            subtitle="Common questions, and how to reach us"
+            onPress={() => router.push('/support')}
+          />
+          <ListRow
+            title="Privacy policy"
+            subtitle="What Spendly collects and who can see it"
+            onPress={() => router.push('/privacy')}
             divider={false}
           />
         </View>
+      </Section>
+
+      <Section title="Account">
+        <ListRow
+          title="Delete account"
+          subtitle="Remove your account and your data for good"
+          onPress={() => router.push('/settings/delete-account')}
+          divider={false}
+        />
       </Section>
 
       <Button

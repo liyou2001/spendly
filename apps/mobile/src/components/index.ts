@@ -13,6 +13,7 @@ export { MonthSummary } from './MonthSummary';
 export { PageCamera } from './PageCamera';
 export { PayOptions } from './PayOptions';
 export { ProgressBar } from './ProgressBar';
+export { Bullets, InlineLink, Paragraph, Prose, ProseSection } from './Prose';
 export { Screen } from './Screen';
 export { Section } from './Section';
 export { Tag } from './Tag';
