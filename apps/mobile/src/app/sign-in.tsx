@@ -221,14 +221,19 @@ export default function SignIn() {
                   />
                 </>
               )}
+              {/* Signing in is the agreement; the whole line opens the policy. */}
               <Pressable
                 onPress={() => router.push('/privacy')}
                 accessibilityRole="link"
                 hitSlop={space.md}
                 style={styles.link}
               >
-                <Text variant="small" style={styles.linkText}>
-                  Privacy policy
+                <Text variant="small" style={styles.agreement}>
+                  By continuing, you agree to Spendly’s{' '}
+                  <Text variant="small" style={styles.linkText}>
+                    Privacy policy
+                  </Text>
+                  .
                 </Text>
               </Pressable>
             </View>
@@ -337,5 +342,8 @@ const styles = StyleSheet.create({
   linkText: {
     color: colors.ink,
     textDecorationLine: 'underline',
+  },
+  agreement: {
+    textAlign: 'center',
   },
 });
