@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { SplashScreen, Stack, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
@@ -44,14 +44,27 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   // Signed-out users can only reach sign-in; signed-in users can't. A new account first gives its
   // name (welcome). Signing in or out, or saving the name, flips the guards, and Expo Router
-  // moves to the first screen that's allowed.
+  // moves anyone on a screen that's no longer allowed to `home`.
+  //
+  // Every guard names `home` itself. Left to choose, Expo Router sends people to the first
+  // allowed screen in file order, not the order below, and that's the privacy policy: signed-out
+  // phones opened on it instead of on sign-in.
+  const home: Href =
+    session === null
+      ? Platform.OS === 'web'
+        ? '/landing'
+        : '/sign-in'
+      : needsName
+        ? '/welcome'
+        : '/';
+
   return (
     // Keyed by account, so signing in as someone else starts with their invites.
     <InvitesProvider key={session?.user.id ?? 'signed-out'}>
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >
-        <Stack.Protected guard={session !== null && !needsName}>
+        <Stack.Protected guard={session !== null && !needsName} redirectTo={home}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="add-expense" options={{ presentation: 'modal' }} />
           <Stack.Screen name="groups/new" options={{ presentation: 'modal' }} />
@@ -68,18 +81,17 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="activity" />
           <Stack.Screen name="tutorial" options={{ presentation: 'fullScreenModal' }} />
         </Stack.Protected>
-        <Stack.Protected guard={session !== null && needsName === true}>
+        <Stack.Protected guard={session !== null && needsName === true} redirectTo={home}>
           <Stack.Screen name="welcome" />
         </Stack.Protected>
         {/* On the web, signed-out visitors land here first; the app goes straight to sign-in. */}
-        <Stack.Protected guard={session === null && Platform.OS === 'web'}>
+        <Stack.Protected guard={session === null && Platform.OS === 'web'} redirectTo={home}>
           <Stack.Screen name="landing" />
         </Stack.Protected>
-        <Stack.Protected guard={session === null}>
+        <Stack.Protected guard={session === null} redirectTo={home}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
-        {/* Open to everyone, signed in or not: the App Store listing links to these. Listed
-            last, so they're never the screen a guard sends someone to. */}
+        {/* Open to everyone, signed in or not: the App Store listing links to these. */}
         <Stack.Screen name="privacy" options={{ title: 'Privacy policy · Spendly' }} />
         <Stack.Screen name="support" options={{ title: 'Support · Spendly' }} />
       </Stack>
