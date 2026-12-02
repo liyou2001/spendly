@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
+import { Platform } from 'react-native';
 
 import { InlineLink, Paragraph, Prose, ProseSection, Screen, Text, TextButton } from '@/components';
 import { SUPPORT_EMAIL } from '@/lib/contact';
@@ -33,9 +34,12 @@ const QUESTIONS: { title: string; body: string }[] = [
 export default function Support() {
   return (
     <Screen edges={['top', 'bottom', 'left', 'right']} onBack={() => goBack('/')}>
-      <Head>
-        <title>Support · Spendly</title>
-      </Head>
+      {/* Web only: in the app, Head expects a website to hand off to and shows an alert. */}
+      {Platform.OS === 'web' ? (
+        <Head>
+          <title>Support · Spendly</title>
+        </Head>
+      ) : null}
       <Prose>
         <ProseSection title="">
           <Text variant="screenTitle" accessibilityRole="header">
